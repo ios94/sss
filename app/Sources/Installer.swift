@@ -329,7 +329,7 @@ final class InstallServer {
             if let d = served?.icon { respond(c, status: "200 OK", type: "image/png", body: d) }
             else if let d = UIImage(named: "Logo")?.pngData() { respond(c, status: "200 OK", type: "image/png", body: d) }
             else { respond(c, status: "404 Not Found", type: "text/plain", body: Data()) }
-        case "/app.ipa":
+        case let p where p.hasSuffix(".ipa"):
             guard let s = served else { respond(c, status: "404 Not Found", type: "text/plain", body: Data()); return }
             streamFile(c, url: s.ipa, head: method == "HEAD")
         default:
@@ -495,8 +495,9 @@ enum Installer {
         }
         let server = InstallServer.shared
         let service = manifestService(state)
+        let isAshteService = (service?.host ?? "").hasSuffix("ashtemobile.site")
         if service != nil {
-            try server.startPlain(port: state.settings.serverPort)
+            try server.startPlain(port: isAshteService ? Int.random(in: 4000...7999) : state.settings.serverPort)
         } else {
             try server.start(port: state.settings.serverPort)
             if !(await trusted(port: state.settings.serverPort)) {
@@ -535,10 +536,32 @@ enum Installer {
                     URLQueryItem(name: "bundleid", value: app.bundleID),
                     URLQueryItem(name: "name", value: app.name),
                     URLQueryItem(name: "version", value: app.version),
-                    URLQueryItem(name: "fetchurl", value: "\(server.httpBase)/app.ipa"),
+                    URLQueryItem(name: "fetchurl", value: "\(server.httpBase)/\(UUID().uuidString).ipa"),
+                    URLQueryItem(name: "cb", value: UUID().uuidString.replacingOccurrences(of: "-", with: "")),
                 ]
                 manifest = comps.url?.absoluteString ?? (b + "/genPlist")
                 fullyEncode = true
+                // Ask the service ourselves first: iOS stays silent when the manifest is wrong,
+                // this shows what the service really answered.
+                if let checkURL = URL(string: manifest) {
+                    var req = URLRequest(url: checkURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)
+                    req.setValue("application/xml", forHTTPHeaderField: "Accept")
+                    do {
+                        let (data, resp) = try await URLSession(configuration: .ephemeral).data(for: req)
+                        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+                        let text = String(decoding: data.prefix(4096), as: UTF8.self)
+                        if code != 200 || !text.contains("<plist") || !text.contains(".ipa") {
+                            server.keepAlive(false)
+                            let snippet = String(text.prefix(160)).replacingOccurrences(of: "\n", with: " ")
+                            throw SayoError("\(checkURL.host ?? "service") answered HTTP \(code): \(snippet)")
+                        }
+                    } catch let e as SayoError {
+                        throw e
+                    } catch {
+                        server.keepAlive(false)
+                        throw SayoError("Cannot reach \(checkURL.host ?? "the install service"): \(error.localizedDescription)")
+                    }
+                }
             } else {
                 let params = [("url", "\(server.httpBase)/app.ipa?t=\(token)"), ("id", app.bundleID),
                               ("v", app.version), ("name", app.name)]
