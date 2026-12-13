@@ -345,7 +345,7 @@ struct SignView: View {
                     ? LF("This profile is made for %@. The app keeps its own bundle ID, so several apps can be installed side by side; app extensions are removed.", fb)
                     : LF("This profile only allows %@, the bundle ID will be replaced and app extensions removed.", fb)
                         + (fb.caseInsensitiveCompare(Bundle.main.bundleIdentifier ?? "") == .orderedSame
-                           ? "\n\n⚠️ " + L("SayoSign itself has this bundle ID. An app signed with this certificate cannot be installed while SayoSign uses the same ID.")
+                           ? "\n\n⚠️ " + L("AshteMobile itself has this bundle ID. An app signed with this certificate cannot be installed while AshteMobile uses the same ID.")
                            : "")
             })
             VStack(spacing: 0) {
@@ -633,8 +633,8 @@ struct SignView: View {
                 DividerSoft()
                 ToggleRow(title: L("Enable file sharing"), symbol: "folder.fill", isOn: $fileSharing)
                 DividerSoft()
-                ToggleRow(title: L("Run inside SayoSign (experimental)"),
-                          subtitle: L("Like LiveContainer: not installed in iOS, no app limit. Use the same certificate SayoSign itself is signed with."),
+                ToggleRow(title: L("Run inside AshteMobile (experimental)"),
+                          subtitle: L("Like LiveContainer: not installed in iOS, no app limit. Use the same certificate AshteMobile itself is signed with."),
                           symbol: "play.square.stack.fill",
                           isOn: $inside)
                 DividerSoft()
@@ -727,7 +727,7 @@ struct SignView: View {
                 }
                 if s.container == true {
                     DividerSoft()
-                    SayoInfoRow(L("Inside SayoSign"), L("Yes"))
+                    SayoInfoRow(L("Inside AshteMobile"), L("Yes"))
                 }
             }
             .padding(15)
@@ -738,7 +738,7 @@ struct SignView: View {
             )
 
             if s.container == true {
-                Text(L("SayoSign closes; open it again and the app starts inside it. Close that app and open SayoSign again to come back."))
+                Text(L("AshteMobile closes; open it again and the app starts inside it. Close that app and open AshteMobile again to come back."))
                     .font(SayoType.micro)
                     .foregroundColor(Theme.textTertiary)
                     .multilineTextAlignment(.center)
@@ -765,7 +765,7 @@ struct SignView: View {
                                 Haptics.error()
                             }
                         } label: {
-                            Label(L("Run inside SayoSign"), systemImage: "play.fill")
+                            Label(L("Run inside AshteMobile"), systemImage: "play.fill")
                         }
                         .buttonStyle(PrimaryButtonStyle())
                     } else {

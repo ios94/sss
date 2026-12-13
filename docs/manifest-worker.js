@@ -1,9 +1,9 @@
-// SayoSign helper Worker (Cloudflare Workers, free plan).
+// AshteMobile helper Worker (Cloudflare Workers, free plan).
 //
-// GET  /?url=…&id=…&v=…&name=…  install manifest for an IPA served by SayoSign on 127.0.0.1
+// GET  /?url=…&id=…&v=…&name=…  install manifest for an IPA served by AshteMobile on 127.0.0.1
 // GET  /udid                     configuration profile that asks iOS for this iPhone's UDID
 // POST /udid/receive             iOS posts the UDID here (Profile Service), we redirect back
-// GET  /udid/done?u=…            page that hands the UDID to the SayoSign app
+// GET  /udid/done?u=…            page that hands the UDID to the AshteMobile app
 //
 // Nothing is stored: the UDID only travels back to the phone in the redirect.
 
@@ -41,16 +41,16 @@ function udidProfile(origin) {
 <key>URL</key><string>${x(origin)}/udid/receive</string>
 <key>DeviceAttributes</key><array><string>UDID</string><string>PRODUCT</string></array>
 </dict>
-<key>PayloadOrganization</key><string>SayoSign</string>
-<key>PayloadDisplayName</key><string>SayoSign UDID</string>
-<key>PayloadDescription</key><string>Sends this iPhone's UDID back to the SayoSign app. Nothing is installed or stored.</string>
-<key>PayloadIdentifier</key><string>dev.murk.sayosign.udid</string>
+<key>PayloadOrganization</key><string>AshteMobile</string>
+<key>PayloadDisplayName</key><string>AshteMobile UDID</string>
+<key>PayloadDescription</key><string>Sends this iPhone's UDID back to the AshteMobile app. Nothing is installed or stored.</string>
+<key>PayloadIdentifier</key><string>dev.murk.ashtemobile.udid</string>
 <key>PayloadUUID</key><string>${crypto.randomUUID().toUpperCase()}</string>
 <key>PayloadType</key><string>Profile Service</string>
 <key>PayloadVersion</key><integer>1</integer>
 </dict></plist>`;
   return new Response(profile, {
-    headers: { "content-type": "application/x-apple-aspen-config", "content-disposition": 'attachment; filename="SayoSign-UDID.mobileconfig"', "cache-control": "no-store" },
+    headers: { "content-type": "application/x-apple-aspen-config", "content-disposition": 'attachment; filename="AshteMobile-UDID.mobileconfig"', "cache-control": "no-store" },
   });
 }
 
@@ -67,12 +67,12 @@ async function udidReceive(request, origin) {
 function udidDone(q) {
   const u = q.get("u") || "";
   if (!UDID.test(u)) return new Response("bad UDID", { status: 400 });
-  const app = `sayosign://udid?value=${encodeURIComponent(u)}`;
+  const app = `ashtemobile://udid?value=${encodeURIComponent(u)}`;
   const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SayoSign UDID</title><style>body{font:17px -apple-system,sans-serif;margin:0;padding:32px 20px;background:#111;color:#eee;text-align:center}
+<title>AshteMobile UDID</title><style>body{font:17px -apple-system,sans-serif;margin:0;padding:32px 20px;background:#111;color:#eee;text-align:center}
 code{display:block;margin:16px 0;padding:12px;background:#222;border-radius:12px;word-break:break-all;font-size:15px}
 a{display:inline-block;margin-top:8px;padding:14px 28px;border-radius:14px;background:#e8506a;color:#fff;text-decoration:none;font-weight:600}</style></head>
-<body><h2>Your UDID</h2><code>${x(u)}</code><a href="${x(app)}">Open SayoSign</a>
+<body><h2>Your UDID</h2><code>${x(u)}</code><a href="${x(app)}">Open AshteMobile</a>
 <script>setTimeout(function(){location.href=${JSON.stringify(app)}},300)</script></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }

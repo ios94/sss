@@ -702,7 +702,7 @@ struct SignedRow: View {
                     HStack(spacing: 5) {
                         Pill(text: "v" + app.version)
                         if !app.tweaks.isEmpty { Pill(text: LF("%d tweaks", app.tweaks.count), color: Theme.lilac) }
-                        if app.container == true { Pill(text: L("Inside SayoSign"), color: Theme.mint) }
+                        if app.container == true { Pill(text: L("Inside AshteMobile"), color: Theme.mint) }
                         if app.viaAppleID == true { Pill(text: expiryText, color: expiryColor) }
                     }
                 }
@@ -779,7 +779,7 @@ struct SignedRow: View {
 
     func runInside() {
         do {
-            state.show(LF("%@ starts when you open SayoSign again", app.name))
+            state.show(LF("%@ starts when you open AshteMobile again", app.name))
             try Container.run(app, ipa: state.ipaURL(app))
         } catch {
             state.show(error.localizedDescription)
@@ -794,7 +794,7 @@ struct SignedRow: View {
                 state.show(LF("%@ is installed", app.name))
                 Haptics.success()
             } else {
-                state.show(L("Confirm the install prompt, keep SayoSign open until the icon finishes"))
+                state.show(L("Confirm the install prompt, keep AshteMobile open until the icon finishes"))
             }
         } catch is InstallNeedsSetup {
             setup = true

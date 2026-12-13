@@ -3,24 +3,24 @@ import MachO
 import ObjectiveC
 import UIKit
 
-/// Runs apps inside SayoSign's own process, the way LiveContainer does (experimental).
+/// Runs apps inside AshteMobile's own process, the way LiveContainer does (experimental).
 ///
-/// The app is signed with the same certificate as SayoSign and its main executable is turned
+/// The app is signed with the same certificate as AshteMobile and its main executable is turned
 /// into a dylib at signing time (sayo_macho_make_dylib). "Run" leaves a one-shot launch
-/// request and closes SayoSign; on the next start main.swift loads the app with dlopen, swaps
-/// in its bundle and home folder, and jumps to its entry point instead of starting SayoSign.
-/// The request is deleted before loading, so a crashing app never traps SayoSign.
+/// request and closes AshteMobile; on the next start main.swift loads the app with dlopen, swaps
+/// in its bundle and home folder, and jumps to its entry point instead of starting AshteMobile.
+/// The request is deleted before loading, so a crashing app never traps AshteMobile.
 enum Container {
     static var appsDir: URL { Paths.dir("ContainerApps") }
     static var dataDir: URL { Paths.dir("ContainerData", in: Paths.documents) }
     static var requestFile: URL {
         // Plain path math: this runs before anything else in the process.
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appendingPathComponent("SayoSign/container-launch.plist")
+        return support.appendingPathComponent("AshteMobile/container-launch.plist")
     }
     static var lastErrorFile: URL {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appendingPathComponent("SayoSign/container-last-error.txt")
+        return support.appendingPathComponent("AshteMobile/container-last-error.txt")
     }
 
     /// The unpacked .app for a signed app (unzipped from its IPA on first run).
@@ -42,7 +42,7 @@ enum Container {
         try? FileManager.default.removeItem(at: appsDir.appendingPathComponent(app.id.uuidString))
     }
 
-    /// Leaves the launch request and closes SayoSign; the app starts when SayoSign is opened again.
+    /// Leaves the launch request and closes AshteMobile; the app starts when AshteMobile is opened again.
     static func run(_ app: SignedApp, ipa: URL) throws {
         let appDir = try prepare(app, ipa: ipa)
         let home = dataDir.appendingPathComponent(app.bundleID, isDirectory: true)
@@ -53,7 +53,7 @@ enum Container {
         let data = try PropertyListSerialization.data(fromPropertyList: req, format: .binary, options: 0)
         try FileManager.default.createDirectory(at: requestFile.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: requestFile, options: .atomic)
-        // Close SayoSign; the next launch starts the app.
+        // Close AshteMobile; the next launch starts the app.
         UIControl().sendAction(#selector(NSXPCConnection.suspend), to: UIApplication.shared, for: nil)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { exit(0) }
     }
@@ -62,7 +62,7 @@ enum Container {
 
     private static var guestBundle: Bundle?
 
-    /// Starts the requested app and never returns, or returns false to start SayoSign normally.
+    /// Starts the requested app and never returns, or returns false to start AshteMobile normally.
     static func launchIfRequested() -> Bool {
         let fm = FileManager.default
         guard let data = fm.contents(atPath: requestFile.path) else { return false }
@@ -73,17 +73,17 @@ enum Container {
               let bundle = Bundle(path: appPath), let exe = bundle.executablePath else { return false }
 
         // Load guest binary BEFORE mutating HOME or Bundle.main so a dlopen failure
-        // falls back cleanly into SayoSign's own sandbox rather than opening an empty copy.
+        // falls back cleanly into AshteMobile's own sandbox rather than opening an empty copy.
         guard let handle = dlopen(exe, RTLD_NOW | RTLD_GLOBAL) else {
             let err = dlerror().map { String(cString: $0) } ?? "unknown error"
-            NSLog("SayoSign container: dlopen failed: %@", err)
+            NSLog("AshteMobile container: dlopen failed: %@", err)
             try? "dlopen failed: \(err)".write(to: lastErrorFile, atomically: true, encoding: .utf8)
             return false
         }
         _ = handle
 
         guard let entry = entryPoint(ofImageAt: exe) else {
-            NSLog("SayoSign container: no LC_MAIN in %@", exe)
+            NSLog("AshteMobile container: no LC_MAIN in %@", exe)
             try? "no LC_MAIN in \(exe)".write(to: lastErrorFile, atomically: true, encoding: .utf8)
             return false
         }
@@ -117,7 +117,7 @@ enum Container {
     private static func swizzleMainBundle() {
         guard let cls = object_getClass(Bundle.self),
               let m = class_getClassMethod(Bundle.self, #selector(getter: Bundle.main)) else { return }
-        let block: @convention(block) (AnyObject) -> Bundle = { _ in Container.guestBundle ?? Bundle(for: SayoSignMarker.self) }
+        let block: @convention(block) (AnyObject) -> Bundle = { _ in Container.guestBundle ?? Bundle(for: AshteMobileMarker.self) }
         let imp = imp_implementationWithBlock(block)
         class_replaceMethod(cls, #selector(getter: Bundle.main), imp, method_getTypeEncoding(m))
     }
@@ -146,4 +146,4 @@ enum Container {
 }
 
 /// Anchor for Bundle(for:) when no guest bundle is set.
-final class SayoSignMarker {}
+final class AshteMobileMarker {}

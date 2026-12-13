@@ -7,7 +7,7 @@ endif
 CORE_SRC := $(wildcard core/src/*.c)
 CORE_OBJ := $(patsubst core/src/%.c,build/core/%.o,$(CORE_SRC))
 
-all: build/sayosign
+all: build/ashtemobile
 
 build/core/%.o: core/src/%.c core/include/sayo.h core/src/internal.h
 	@mkdir -p build/core
@@ -16,7 +16,7 @@ build/core/%.o: core/src/%.c core/include/sayo.h core/src/internal.h
 build/libsayocore.a: $(CORE_OBJ)
 	ar rcs $@ $^
 
-build/sayosign: cli/main.c build/libsayocore.a
+build/ashtemobile: cli/main.c build/libsayocore.a
 	$(CC) $(CFLAGS) -Icore/include $< build/libsayocore.a $(LDFLAGS) $(LIBS) -o $@
 
 clean:

@@ -5,7 +5,7 @@
 	<key>CFBundleExecutable</key>
 	<string>CydiaSubstrate</string>
 	<key>CFBundleIdentifier</key>
-	<string>dev.sayosign.hook</string>
+	<string>dev.ashtemobile.hook</string>
 	<key>CFBundleName</key>
 	<string>CydiaSubstrate</string>
 	<key>CFBundlePackageType</key>

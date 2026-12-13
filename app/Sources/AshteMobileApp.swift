@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
 
-struct SayoSignApp: App {
+struct AshteMobileApp: App {
     @StateObject private var state = AppState.shared
     @StateObject private var certImport = CertificateImportCoordinator.shared
     @ObservedObject private var localization = LocalizationManager.shared

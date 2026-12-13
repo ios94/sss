@@ -3,7 +3,7 @@ name = "sayoidev"
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
-description = "SayoSign's bridge to idevice: on-device RPPairing (iOS 27) and installs through the pairing tunnel"
+description = "AshteMobile's bridge to idevice: on-device RPPairing (iOS 27) and installs through the pairing tunnel"
 
 [lib]
 crate-type = ["staticlib"]

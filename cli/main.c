@@ -38,14 +38,14 @@ static void progress(void *ctx, double f, const char *stage) {
 static void usage(void) {
     fprintf(stderr,
             "usage:\n"
-            "  sayosign sign -k cert.p12 -p password -m profile.mobileprovision -i in.ipa -o out.ipa\n"
+            "  ashtemobile sign -k cert.p12 -p password -m profile.mobileprovision -i in.ipa -o out.ipa\n"
             "               [-b bundle.id] [-n name] [-v version] [-s short_version] [-c icon.png]\n"
             "               [-e extra.entitlements] [-g group.com.example]...\n"
             "               [-l tweak.dylib|tweak.deb|X.framework]... [-H Hook.framework]\n"
             "               [-z level] [-x remove plugins] [-w remove watch] [-f file sharing]\n"
-            "  sayosign info -k cert.p12 -p password\n"
-            "  sayosign ocsp -k cert.p12 -p password\n"
-            "  sayosign unzip in.zip outdir | zip dir out.zip | deb in.deb outdir | zstd in.zst out\n");
+            "  ashtemobile info -k cert.p12 -p password\n"
+            "  ashtemobile ocsp -k cert.p12 -p password\n"
+            "  ashtemobile unzip in.zip outdir | zip dir out.zip | deb in.deb outdir | zstd in.zst out\n");
 }
 
 static int load_p12(const char *path, const char *pass, EVP_PKEY **key, X509 **cert) {
@@ -218,7 +218,7 @@ int main(int argc, char **argv) {
     if (sayo_read_file(prov, &pb)) { fprintf(stderr, "%s\n", sayo_last_error()); return 1; }
     sayo_identity id = { cd, cl, chain, chain_len, nchain, ossl_sign, key };
     char work[1024];
-    snprintf(work, sizeof work, "%s/sayosign.%d", sayo_tmp_dir(), getpid());
+    snprintf(work, sizeof work, "%s/ashtemobile.%d", sayo_tmp_dir(), getpid());
     int rc = sayo_sign_ipa(in, out, work, pb.data, pb.len, &id, &o, progress, NULL);
     fprintf(stderr, "\n");
     for (size_t i = 0; i < ntmp; i++) rmtree(tmpdirs[i]);

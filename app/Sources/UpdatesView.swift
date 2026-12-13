@@ -33,7 +33,7 @@ struct UpdatesView: View {
                                 Text(L("Updates"))
                                     .font(SayoType.title)
                                     .foregroundColor(Theme.textPrimary)
-                                Text(L("Check for the latest SayoSign release."))
+                                Text(L("Check for the latest AshteMobile release."))
                                     .font(SayoType.caption)
                                     .foregroundColor(Theme.textSecondary)
                             }
@@ -140,7 +140,7 @@ struct UpdatesView: View {
                     Text(L("You're up to date"))
                         .font(SayoType.bodyStrong)
                         .foregroundColor(Theme.textPrimary)
-                    Text(LF("SayoSign %@ is the latest version.", store.currentVersion))
+                    Text(LF("AshteMobile %@ is the latest version.", store.currentVersion))
                         .font(SayoType.micro)
                         .foregroundColor(Theme.textTertiary)
                 }
@@ -167,7 +167,7 @@ struct UpdatesView: View {
             .background(panel)
 
         case .idle:
-            Text(L("Check for the latest version of SayoSign."))
+            Text(L("Check for the latest version of AshteMobile."))
                 .font(SayoType.caption)
                 .foregroundColor(Theme.textSecondary)
                 .padding(16)

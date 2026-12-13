@@ -5,9 +5,9 @@ import Security
 import UIKit
 
 enum LocalCA {
-    static let caTag = "dev.murk.sayosign.localca".data(using: .utf8)!
-    static let leafTag = "dev.murk.sayosign.localhost".data(using: .utf8)!
-    static let leafLabel = "SayoSign localhost"
+    static let caTag = "dev.murk.ashtemobile.localca".data(using: .utf8)!
+    static let leafTag = "dev.murk.ashtemobile.localhost".data(using: .utf8)!
+    static let leafLabel = "AshteMobile localhost"
     static var caFile: URL { Paths.support.appendingPathComponent("LocalCA.cer") }
     static var leafFile: URL { Paths.support.appendingPathComponent("localhost.cer") }
 
@@ -50,7 +50,7 @@ enum LocalCA {
         var tbs = sayo_buf()
         let rc = pub.withUnsafeBytes { p in
             issuerPub.withUnsafeBytes { ip2 in
-                sayo_x509_tbs(serial, issuer, subject, "SayoSign", now - 86400, now + Int64(days) * 86400,
+                sayo_x509_tbs(serial, issuer, subject, "AshteMobile", now - 86400, now + Int64(days) * 86400,
                               p.bindMemory(to: UInt8.self).baseAddress, pub.count,
                               ip2.bindMemory(to: UInt8.self).baseAddress, issuerPub.count,
                               ca ? 1 : 0, dns, ip, &tbs)
@@ -87,8 +87,8 @@ enum LocalCA {
         } else {
             caKey = try makeKey(tag: caTag)
             guard let caPub = publicDER(caKey),
-                  let caCert = buildCert(serial: UInt64(Date().timeIntervalSince1970), issuer: "SayoSign Local CA (\(UIDevice.current.name))",
-                                         subject: "SayoSign Local CA (\(UIDevice.current.name))", days: 3650, pub: caPub, issuerPub: caPub,
+                  let caCert = buildCert(serial: UInt64(Date().timeIntervalSince1970), issuer: "AshteMobile Local CA (\(UIDevice.current.name))",
+                                         subject: "AshteMobile Local CA (\(UIDevice.current.name))", days: 3650, pub: caPub, issuerPub: caPub,
                                          ca: true, dns: nil, ip: nil, signer: caKey) else {
                 throw SayoError(L("Cannot create local certificate authority"))
             }
@@ -96,7 +96,7 @@ enum LocalCA {
         }
         let caCert = try Data(contentsOf: caFile)
         guard let caPub = publicDER(caKey) else { throw SayoError(L("Cannot read CA key")) }
-        let issuerName = SayoCore.certDetails(caCert)?.subject ?? "SayoSign Local CA"
+        let issuerName = SayoCore.certDetails(caCert)?.subject ?? "AshteMobile Local CA"
         let leafKey = try makeKey(tag: leafTag)
         guard let leafPub = publicDER(leafKey),
               let leaf = buildCert(serial: UInt64(Date().timeIntervalSince1970) + 1, issuer: issuerName, subject: "localhost", days: 365,
@@ -131,19 +131,19 @@ enum LocalCA {
         guard let ca = try? Data(contentsOf: caFile) else { return nil }
         let inner: [String: Any] = ["PayloadType": "com.apple.security.root",
                                     "PayloadVersion": 1,
-                                    "PayloadIdentifier": "dev.murk.sayosign.localca.cert",
+                                    "PayloadIdentifier": "dev.murk.ashtemobile.localca.cert",
                                     "PayloadUUID": UUID().uuidString,
-                                    "PayloadDisplayName": "SayoSign Local CA",
-                                    "PayloadDescription": "Lets SayoSign install apps from this iPhone. The private key never leaves the device.",
-                                    "PayloadCertificateFileName": "SayoSignLocalCA.cer",
+                                    "PayloadDisplayName": "AshteMobile Local CA",
+                                    "PayloadDescription": "Lets AshteMobile install apps from this iPhone. The private key never leaves the device.",
+                                    "PayloadCertificateFileName": "AshteMobileLocalCA.cer",
                                     "PayloadContent": ca]
         let outer: [String: Any] = ["PayloadType": "Configuration",
                                     "PayloadVersion": 1,
-                                    "PayloadIdentifier": "dev.murk.sayosign.localca",
+                                    "PayloadIdentifier": "dev.murk.ashtemobile.localca",
                                     "PayloadUUID": UUID().uuidString,
-                                    "PayloadDisplayName": "SayoSign Local Installer",
-                                    "PayloadOrganization": "SayoSign",
-                                    "PayloadDescription": "Trust for the on-device install server of SayoSign.",
+                                    "PayloadDisplayName": "AshteMobile Local Installer",
+                                    "PayloadOrganization": "AshteMobile",
+                                    "PayloadDescription": "Trust for the on-device install server of AshteMobile.",
                                     "PayloadRemovalDisallowed": false,
                                     "PayloadContent": [inner]]
         return try? PropertyListSerialization.data(fromPropertyList: outer, format: .xml, options: 0)
@@ -171,7 +171,7 @@ final class InstallServer {
     static let shared = InstallServer()
     private var tls: NWListener?
     private var plain: NWListener?
-    private let queue = DispatchQueue(label: "dev.murk.sayosign.server")
+    private let queue = DispatchQueue(label: "dev.murk.ashtemobile.server")
     private var served: Served?
     /// What iOS asked for during the last install, for Settings → Install log.
     private var events: [String] = []
@@ -274,7 +274,7 @@ final class InstallServer {
 
     private func respond(_ c: NWConnection, status: String, type: String, body: Data, close: Bool = true) {
         var h = "HTTP/1.1 \(status)\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
-        if type.contains("mobileconfig") { h = h.replacingOccurrences(of: "\r\n\r\n", with: "\r\nContent-Disposition: attachment; filename=\"SayoSign.mobileconfig\"\r\n\r\n") }
+        if type.contains("mobileconfig") { h = h.replacingOccurrences(of: "\r\n\r\n", with: "\r\nContent-Disposition: attachment; filename=\"AshteMobile.mobileconfig\"\r\n\r\n") }
         var out = Data(h.utf8)
         out.append(body)
         c.send(content: out, completion: .contentProcessed { _ in if close { c.cancel() } })
@@ -304,7 +304,7 @@ final class InstallServer {
                 let to = "\(httpBase)/udid/done?u=\(u)"
                 let h = "HTTP/1.1 301 Moved Permanently\r\nLocation: \(to)\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                 c.send(content: Data(h.utf8), completion: .contentProcessed { _ in c.cancel() })
-                DispatchQueue.main.async { AppState.shared.handleOpen(URL(string: "sayosign://udid?value=\(u)")!) }
+                DispatchQueue.main.async { AppState.shared.handleOpen(URL(string: "ashtemobile://udid?value=\(u)")!) }
             } else {
                 note("UDID: no UDID in the profile reply")
                 respond(c, status: "400 Bad Request", type: "text/plain", body: Data("no UDID".utf8))
@@ -312,7 +312,7 @@ final class InstallServer {
         case "/udid/done":
             let q = head.components(separatedBy: "\r\n").first ?? ""
             let u = q.range(of: "[0-9A-Fa-f-]{20,50}", options: .regularExpression).map { String(q[$0]) } ?? ""
-            let html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='font:17px -apple-system;text-align:center;padding:40px 20px;background:#111;color:#eee'><h2>UDID</h2><p style='word-break:break-all;font-family:monospace'>\(u)</p><p><a style='display:inline-block;padding:14px 28px;border-radius:14px;background:#e8506a;color:#fff;text-decoration:none' href='sayosign://udid?value=\(u)'>Open SayoSign</a></p><script>location.href='sayosign://udid?value=\(u)'</script>"
+            let html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='font:17px -apple-system;text-align:center;padding:40px 20px;background:#111;color:#eee'><h2>UDID</h2><p style='word-break:break-all;font-family:monospace'>\(u)</p><p><a style='display:inline-block;padding:14px 28px;border-radius:14px;background:#e8506a;color:#fff;text-decoration:none' href='ashtemobile://udid?value=\(u)'>Open AshteMobile</a></p><script>location.href='ashtemobile://udid?value=\(u)'</script>"
             respond(c, status: "200 OK", type: "text/html; charset=utf-8", body: Data(html.utf8))
         case "/ping":
             respond(c, status: "200 OK", type: "text/plain", body: Data("ok".utf8))
@@ -410,13 +410,13 @@ final class InstallServer {
         }
     }
 
-    /// Profile Service request: iOS sends this iPhone's UDID to SayoSign's own server.
+    /// Profile Service request: iOS sends this iPhone's UDID to AshteMobile's own server.
     static func udidProfile(base: String) -> Data {
         let content: [String: Any] = ["URL": "\(base)/udid/receive", "DeviceAttributes": ["UDID", "PRODUCT"]]
-        let p: [String: Any] = ["PayloadContent": content, "PayloadOrganization": "SayoSign",
-                                "PayloadDisplayName": "SayoSign UDID",
-                                "PayloadDescription": "Sends this iPhone's UDID to the SayoSign app on this iPhone. Nothing is installed.",
-                                "PayloadIdentifier": "dev.murk.sayosign.udid", "PayloadUUID": UUID().uuidString,
+        let p: [String: Any] = ["PayloadContent": content, "PayloadOrganization": "AshteMobile",
+                                "PayloadDisplayName": "AshteMobile UDID",
+                                "PayloadDescription": "Sends this iPhone's UDID to the AshteMobile app on this iPhone. Nothing is installed.",
+                                "PayloadIdentifier": "dev.murk.ashtemobile.udid", "PayloadUUID": UUID().uuidString,
                                 "PayloadType": "Profile Service", "PayloadVersion": 1]
         return (try? PropertyListSerialization.data(fromPropertyList: p, format: .xml, options: 0)) ?? Data()
     }
@@ -476,9 +476,9 @@ enum Installer {
     @discardableResult
     static func install(_ app: SignedApp, state: AppState) async throws -> Bool {
         // iOS refuses to replace the app that is serving the install ("Unable to install").
-        // This happens when SayoSign itself was signed with the same explicit-ID profile.
+        // This happens when AshteMobile itself was signed with the same explicit-ID profile.
         if let own = Bundle.main.bundleIdentifier, own.caseInsensitiveCompare(app.bundleID) == .orderedSame {
-            throw SayoError(LF("This app got SayoSign's own bundle ID (%@), so installing it would replace SayoSign and iOS refuses. Sign SayoSign with another certificate, or use an Apple ID or a wildcard certificate for this app.", own))
+            throw SayoError(LF("This app got AshteMobile's own bundle ID (%@), so installing it would replace AshteMobile and iOS refuses. Sign AshteMobile with another certificate, or use an Apple ID or a wildcard certificate for this app.", own))
         }
         if usesPairing(app, state: state) {
             state.busy = L("Connecting to this iPhone")
@@ -516,22 +516,31 @@ enum Installer {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 600) { server.keepAlive(false) }
         var manifest = "\(server.httpsBase)/manifest.plist?t=\(token)"
+        var fullyEncode = false
         if let base = service {
             // The IPA comes straight from this iPhone over plain HTTP; the service only
             // turns these parameters into the manifest iOS asks for.
             let strict = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
             func q(_ v: String) -> String { v.addingPercentEncoding(withAllowedCharacters: strict) ?? "" }
-            let ipaURL = "\(server.httpBase)/app.ipa?t=\(token)"
             var b = base.absoluteString
             while b.hasSuffix("/") { b.removeLast() }
             if (base.host ?? "").hasSuffix("ashtemobile.site") {
-                // install.ashtemobile.site serves /genPlist with these parameter names.
-                let params = [("bundleid", app.bundleID), ("name", app.name),
-                              ("version", app.version), ("fetchurl", ipaURL)]
-                let query = params.map { "\($0.0)=\(q($0.1))" }.joined(separator: "&")
-                manifest = b + "/genPlist?" + query
+                // Same request the AshteMobile app sends to install.ashtemobile.site/genPlist:
+                // plain .ipa address (no query), whole link percent-encoded below.
+                var comps = URLComponents()
+                comps.scheme = "https"
+                comps.host = base.host
+                comps.path = "/genPlist"
+                comps.queryItems = [
+                    URLQueryItem(name: "bundleid", value: app.bundleID),
+                    URLQueryItem(name: "name", value: app.name),
+                    URLQueryItem(name: "version", value: app.version),
+                    URLQueryItem(name: "fetchurl", value: "\(server.httpBase)/app.ipa"),
+                ]
+                manifest = comps.url?.absoluteString ?? (b + "/genPlist")
+                fullyEncode = true
             } else {
-                let params = [("url", ipaURL), ("id", app.bundleID),
+                let params = [("url", "\(server.httpBase)/app.ipa?t=\(token)"), ("id", app.bundleID),
                               ("v", app.version), ("name", app.name)]
                 let query = params.map { "\($0.0)=\(q($0.1))" }.joined(separator: "&")
                 manifest = b + "/?" + query
@@ -539,7 +548,9 @@ enum Installer {
         }
         server.clearLog()
         server.note(service != nil ? "Manifest from \(service!.host ?? "service"), IPA over \(server.httpBase)" : "Manifest from local HTTPS server")
-        let enc = manifest.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=?"))) ?? manifest
+        let enc = fullyEncode
+            ? (manifest.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? manifest)
+            : (manifest.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=?"))) ?? manifest)
         guard let u = URL(string: "itms-services://?action=download-manifest&url=\(enc)") else { return false }
         await UIApplication.shared.open(u)
         return false

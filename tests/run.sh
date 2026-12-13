@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BIN="$ROOT/build/sayosign"
+BIN="$ROOT/build/ashtemobile"
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 cd "$T"

@@ -1,6 +1,6 @@
 import SwiftUI
 
-// An app waiting to run inside SayoSign (Container.run) starts here instead of SayoSign.
+// An app waiting to run inside AshteMobile (Container.run) starts here instead of AshteMobile.
 if !Container.launchIfRequested() {
-    SayoSignApp.main()
+    AshteMobileApp.main()
 }

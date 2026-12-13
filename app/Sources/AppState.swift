@@ -8,7 +8,7 @@ enum Paths {
     static let fm = FileManager.default
     static var documents: URL { fm.urls(for: .documentDirectory, in: .userDomainMask)[0] }
     static var support: URL {
-        let u = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("SayoSign", isDirectory: true)
+        let u = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("AshteMobile", isDirectory: true)
         try? fm.createDirectory(at: u, withIntermediateDirectories: true)
         return u
     }
@@ -85,7 +85,7 @@ final class AppState: ObservableObject {
     }
 
     /// Puts an imported IPA among the signed apps exactly as it is, so an IPA signed
-    /// elsewhere can go through SayoSign's installer without being re-signed.
+    /// elsewhere can go through AshteMobile's installer without being re-signed.
     func addUnsigned(_ app: LibraryApp) async {
         let root = Paths.library.appendingPathComponent(app.id.uuidString)
         let appDir = appURL(app)
@@ -121,7 +121,7 @@ final class AppState: ObservableObject {
             guard ok else { return }
             let content = UNMutableNotificationContent()
             content.title = LF("%@ expires tomorrow", app.name)
-            content.body = L("Re-sign it in SayoSign with your Apple ID to keep it working.")
+            content.body = L("Re-sign it in AshteMobile with your Apple ID to keep it working.")
             content.sound = .default
             let fire = app.signedAt.addingTimeInterval(6 * 24 * 3600).timeIntervalSinceNow
             guard fire > 60 else { return }
@@ -300,7 +300,7 @@ final class AppState: ObservableObject {
     }
 
     func handleOpen(_ url: URL) {
-        if url.scheme == "sayosign" {
+        if url.scheme == "ashtemobile" {
             let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
             let q = comps?.queryItems ?? []
             if url.host == "udid", let v = q.first(where: { $0.name == "value" })?.value,
@@ -513,11 +513,11 @@ final class AppState: ObservableObject {
                     o.hookFramework = fw
                 }
                 if o.container {
-                    // LiveContainer-style: the main executable becomes a dylib SayoSign can load.
+                    // LiveContainer-style: the main executable becomes a dylib AshteMobile can load.
                     let info = NSDictionary(contentsOf: appCopy.appendingPathComponent("Info.plist")) as? [String: Any] ?? [:]
                     guard let exe = info["CFBundleExecutable"] as? String,
                           sayo_macho_make_dylib(appCopy.appendingPathComponent(exe).path) == 0 else {
-                        throw SayoError.last("Cannot prepare the app to run inside SayoSign")
+                        throw SayoError.last("Cannot prepare the app to run inside AshteMobile")
                     }
                 }
                 try SayoCore.signApp(app: appCopy, profile: profileData, identity: ident, options: o) { f, s in

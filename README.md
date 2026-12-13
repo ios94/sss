@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/icon.png" width="128" alt="SayoSign icon">
+  <img src="docs/assets/icon.png" width="128" alt="AshteMobile icon">
 </p>
 
-<h1 align="center">SayoSign</h1>
+<h1 align="center">AshteMobile</h1>
 
 <p align="center">
   <b>A cute and very capable IPA signer that runs right on your iPhone.</b><br>
@@ -23,7 +23,7 @@
 
 - **On-device signing.** Its own signing engine is written from scratch in C: Mach-O (thin and fat), SHA-256 CodeDirectory, CMS signature, XML and DER entitlements, nested frameworks and extensions, `_CodeSignature/CodeResources`, and ZIP64 IPA packing. It has no OpenSSL and no zsign inside.
 - **Certificates.** Import a `.p12` with its `.mobileprovision`, see the team, expiry, devices and entitlements, and check **revocation live with OCSP** against Apple.
-- **Apple ID sign-in that works in 2026.** Use a free or paid developer account directly. SayoSign speaks GrandSlam (SRP-6a, 2FA by trusted device or SMS) and Apple Developer Services, and the **anisette v3** protocol with Mac-based servers, which Apple still accepts after its October 2026 crackdown (see below).
+- **Apple ID sign-in that works in 2026.** Use a free or paid developer account directly. AshteMobile speaks GrandSlam (SRP-6a, 2FA by trusted device or SMS) and Apple Developer Services, and the **anisette v3** protocol with Mac-based servers, which Apple still accepts after its October 2026 crackdown (see below).
 - **Tweak injection.** Accepts `.dylib`, `.deb` (gzip, xz, lzma or zstd, with its own zstd decoder) and `.framework`. Substrate, ElleKit, libhooker and substitute dependencies are rewired automatically.
 - **SayoHook,** a home-made hooking framework, is shipped as `CydiaSubstrate.framework` and exports `MSHookMessageEx`, `MSHookFunction`, `MSFindSymbol`, `MSGetImageByName`, `LHHookFunctions`, `LBHookMessage` and `substitute_*`.
   - Objective-C hooks work everywhere.
@@ -39,15 +39,15 @@
 
 ## 🎨 Design
 
-The 2026 interface redesign — visual system, motion, localization and app icon — is by [@abdulmajeedG](https://t.me/abdulmajeedG) on Telegram. SayoSign remains the original project by murk.
+The 2026 interface redesign — visual system, motion, localization and app icon — is by [@abdulmajeedG](https://t.me/abdulmajeedG) on Telegram. AshteMobile remains the original project by murk.
 
 ## 🧩 App Groups
 
-App Groups (`com.apple.security.application-groups`) are shared containers that let an app and its extensions exchange data. SayoSign treats the provisioning profile as the only source of authorization:
+App Groups (`com.apple.security.application-groups`) are shared containers that let an app and its extensions exchange data. AshteMobile treats the provisioning profile as the only source of authorization:
 
 - When a `.p12` and `.mobileprovision` are imported, the profile's `Entitlements` dictionary is parsed and its App Groups appear in the signing screen.
 - Open the signing screen and use **App Groups** to include or exclude detected groups, or type a group manually. Identifiers must use the `group.com.example.shared` format.
-- A manually typed group that is not listed in the profile is shown as **Not authorized** and blocks signing. SayoSign never invents a group or bypasses Apple's profile checks.
+- A manually typed group that is not listed in the profile is shown as **Not authorized** and blocks signing. AshteMobile never invents a group or bypasses Apple's profile checks.
 - The selected groups are merged into the main app's entitlements. Unrelated entitlements, the application identifier and keychain groups are preserved.
 - The XML and DER entitlements are generated from the same dictionary so the final code signature is consistent.
 - Embedded `.appex` bundles are signed with their own `embedded.mobileprovision` and entitlements when present. The main app's selected groups are not copied into an extension. Missing/invalid extension profiles fail with a clear error instead of being silently replaced.
@@ -57,24 +57,24 @@ App Groups (`com.apple.security.application-groups`) are shared containers that 
 
 ## 🍎 Apple ID and anisette in 2026
 
-Since mid-October 2026 Apple rejects anisette that does not match its client: data from **Android** libraries (`ani.sidestore.io`, `ani.sidestore.zip`, self-hosted `anisette-v3-server`) fails with `-80045`, HTTP `503` or `401`. SayoSign 1.1:
+Since mid-October 2026 Apple rejects anisette that does not match its client: data from **Android** libraries (`ani.sidestore.io`, `ani.sidestore.zip`, self-hosted `anisette-v3-server`) fails with `-80045`, HTTP `503` or `401`. AshteMobile 1.1:
 
 - implements the **anisette v3** protocol (provisioning over WebSocket, `/v3/get_headers`, identity kept in the Keychain) with a v1 fallback;
 - sends the anisette server's own client info and user agent on every Apple request and takes endpoints from Apple's URL bag;
 - defaults to Mac-based servers (`ani.iloader.app`, `mac-ani.jkcoxson.com`, `new.ani.sidestore.io`) and moves you off rejected ones automatically;
 - shows the server's protocol, client info and device ID in **Settings → Anisette server → Check server**, and explains Apple's error codes.
 
-Have a PC? **[SayoSign Desktop](https://github.com/murk-sus/SayoSign-Desktop)** runs an anisette server on your computer: scan its QR code with the iPhone camera and SayoSign sets it up.
+Have a PC? **[AshteMobile Desktop](https://github.com/murk-sus/SayoSign-Desktop)** runs an anisette server on your computer: scan its QR code with the iPhone camera and AshteMobile sets it up.
 
 ## 🖥 Desktop app
 
-Signing from Linux, Windows or macOS now lives in its own repository: **[SayoSign Desktop](https://github.com/murk-sus/SayoSign-Desktop)** (Sideloadly-style app with Apple ID, tweak injection and an anisette server). It uses this repository's engine as a submodule.
+Signing from Linux, Windows or macOS now lives in its own repository: **[AshteMobile Desktop](https://github.com/murk-sus/SayoSign-Desktop)** (Sideloadly-style app with Apple ID, tweak injection and an anisette server). It uses this repository's engine as a submodule.
 
 ## 📲 Install
 
-1. Download `SayoSign.ipa` from [Releases](https://github.com/murk-sus/SayoSign/releases) (or the latest CI build in [Actions](https://github.com/murk-sus/SayoSign/actions)).
-2. Sign it once with whatever you have: another signer, Sideloadly, AltStore, or the `sayosign` CLI from this repo (see below).
-3. Open SayoSign → **Settings → Local installer setup** and follow the three steps. You only do this once.
+1. Download `AshteMobile.ipa` from [Releases](https://github.com/murk-sus/SayoSign/releases) (or the latest CI build in [Actions](https://github.com/murk-sus/SayoSign/actions)).
+2. Sign it once with whatever you have: another signer, Sideloadly, AltStore, or the `ashtemobile` CLI from this repo (see below).
+3. Open AshteMobile → **Settings → Local installer setup** and follow the three steps. You only do this once.
 
 ## 🛠 Command-line signer
 
@@ -82,9 +82,9 @@ The same engine builds as a desktop CLI (Linux or macOS, needs OpenSSL for p12 p
 
 ```sh
 make
-./build/sayosign sign -k cert.p12 -p 1234 -m profile.mobileprovision -i app.ipa -o signed.ipa \
+./build/ashtemobile sign -k cert.p12 -p 1234 -m profile.mobileprovision -i app.ipa -o signed.ipa \
     -n "My App" -g group.com.example.shared -l tweak.deb -H build/CydiaSubstrate.framework
-./build/sayosign ocsp -k cert.p12 -p 1234
+./build/ashtemobile ocsp -k cert.p12 -p 1234
 ```
 
 ## 🧱 Building
@@ -105,7 +105,7 @@ docs/   website and AltStore source (GitHub Pages)
 
 ## 🧾 AltStore source
 
-Add `https://murk-sus.github.io/SayoSign/source.json` to AltStore, SideStore, Feather or SayoSign itself.
+Add `https://murk-sus.github.io/SayoSign/source.json` to AltStore, SideStore, Feather or AshteMobile itself.
 
 ## 🔍 See also
 
@@ -113,7 +113,7 @@ Add `https://murk-sus.github.io/SayoSign/source.json` to AltStore, SideStore, Fe
 
 ## 💖 Support
 
-SayoSign is free and open source. If it saved you time, a tip keeps it going:
+AshteMobile is free and open source. If it saved you time, a tip keeps it going:
 
 | Network | Address |
 |---|---|
@@ -127,7 +127,7 @@ Donation page with QR codes: **[murk-sus.github.io/donate](https://murk-sus.gith
 
 ## ⚖️ Legal
 
-SayoSign signs apps with **your own** certificates for **your own** devices. Do not use it to distribute pirated software. Not affiliated with Apple.
+AshteMobile signs apps with **your own** certificates for **your own** devices. Do not use it to distribute pirated software. Not affiliated with Apple.
 
 The name is a nod to Sayori. No artwork from *Doki Doki Literature Club* is used. The icon is made with [Twemoji](https://github.com/jdecked/twemoji) 🎀 ✒️ (CC-BY 4.0).
 

@@ -108,7 +108,7 @@ struct SigningProgressView: View {
         HStack {
             BrandMark(size: 34)
             VStack(alignment: .leading, spacing: 1) {
-                Text("SayoSign")
+                Text("AshteMobile")
                     .font(.system(.subheadline, design: .rounded).weight(.bold))
                     .foregroundColor(.white)
                 Text(L("Secure on-device signing"))
@@ -293,7 +293,7 @@ struct SigningProgressView: View {
                         Haptics.medium()
                         onInstall()
                     } label: {
-                        Label(isContainer ? L("Run inside SayoSign") : L("Install now"),
+                        Label(isContainer ? L("Run inside AshteMobile") : L("Install now"),
                               systemImage: isContainer ? "play.fill" : "arrow.down.app.fill")
                     }
                     .buttonStyle(PrimaryButtonStyle())
@@ -330,7 +330,7 @@ struct SigningProgressView: View {
                     .buttonStyle(SmallButtonStyle(filled: false))
                 }
             } else {
-                Text(L("Keep SayoSign open while the signing engine works."))
+                Text(L("Keep AshteMobile open while the signing engine works."))
                     .font(SayoType.micro)
                     .foregroundColor(.white.opacity(0.42))
                     .multilineTextAlignment(.center)

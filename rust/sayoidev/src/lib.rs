@@ -1,8 +1,8 @@
-//! C API used by the SayoSign iOS app (see ../sayoidev.h).
+//! C API used by the AshteMobile iOS app (see ../sayoidev.h).
 //!
-//! * `sayo_idev_pair_host`: iOS 27 device-initiated pairing. SayoSign listens on a TCP port and
+//! * `sayo_idev_pair_host`: iOS 27 device-initiated pairing. AshteMobile listens on a TCP port and
 //!   the app advertises `_remotepairing-pairable-host._tcp` with the system Bonjour API (no
-//!   multicast entitlement needed); the user taps "Pair with SayoSign" in Settings → Developer
+//!   multicast entitlement needed); the user taps "Pair with AshteMobile" in Settings → Developer
 //!   Mode and types the PIN. The resulting RPPairing file is written to `out_path`.
 //! * `sayo_idev_install`: opens the RPPairing tunnel to this iPhone through LocalDevVPN, uploads
 //!   the IPA over AFC and installs it with installation_proxy, as SideStore does. This works for
@@ -94,7 +94,7 @@ fn describe(e: IdeviceError) -> String {
     format!("{e}")
 }
 
-/// Waits for this iPhone to pair with SayoSign (iOS 27+).
+/// Waits for this iPhone to pair with AshteMobile (iOS 27+).
 ///
 /// # Safety
 /// Strings must be valid NUL-terminated UTF-8 (`model` may be NULL); `err` must point to
@@ -215,12 +215,12 @@ async fn open_tunnel(
         .await
         .map_err(|_| format!("cannot reach {addr}: is LocalDevVPN connected?"))?
         .map_err(|e| format!("cannot reach {addr} ({e}): is LocalDevVPN connected?"))?;
-    let mut rpc = RemotePairingClient::new(RpPairingSocket::new(stream), "SayoSign");
+    let mut rpc = RemotePairingClient::new(RpPairingSocket::new(stream), "AshteMobile");
     // A valid pairing only needs pair-verify; the PIN would only be asked for a new pair-setup,
     // which the device does not allow from here, so an invalid pairing just fails.
     rpc.connect(&mut rpf, || async { String::from("000000") })
         .await
-        .map_err(|e| format!("the iPhone rejected the pairing ({e}); pair again in SayoSign"))?;
+        .map_err(|e| format!("the iPhone rejected the pairing ({e}); pair again in AshteMobile"))?;
     let tunnel_port = rpc.create_tcp_listener().await.map_err(describe)?;
     let mut taddr = addr;
     taddr.set_port(tunnel_port);

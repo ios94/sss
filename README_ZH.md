@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/icon.png" width="128" alt="SayoSign 图标">
+  <img src="docs/assets/icon.png" width="128" alt="AshteMobile 图标">
 </p>
 
-<h1 align="center">SayoSign</h1>
+<h1 align="center">AshteMobile</h1>
 
 <p align="center">
   <b>可爱又强大的 iPhone 设备端 IPA 签名工具。</b><br>
@@ -23,7 +23,7 @@
 
 - **设备端签名。** 签名引擎用 C 从零编写，不含 OpenSSL 和 zsign：支持 Mach-O（含 fat 二进制）、SHA-256 CodeDirectory、CMS 签名、XML 与 DER 权限、嵌套框架和扩展、`_CodeSignature/CodeResources`，以及 ZIP64 打包。
 - **证书。** 导入 `.p12` 和 `.mobileprovision`，查看团队、有效期、设备和权限，并通过 **OCSP 实时检查证书是否被吊销**。
-- **Apple ID 登录。** 直接使用免费或付费开发者账号。SayoSign 实现了 GrandSlam（SRP-6a，支持受信任设备或短信双重认证）和 Apple Developer Services，可自动注册设备、创建证书并为每个应用获取描述文件。
+- **Apple ID 登录。** 直接使用免费或付费开发者账号。AshteMobile 实现了 GrandSlam（SRP-6a，支持受信任设备或短信双重认证）和 Apple Developer Services，可自动注册设备、创建证书并为每个应用获取描述文件。
 - **插件注入。** 支持 `.dylib`、`.deb`（gzip、xz、lzma 或 zstd，自带 zstd 解码器）和 `.framework`。Substrate、ElleKit、libhooker 和 substitute 依赖会被自动重定向。
 - **SayoHook** 自研 Hook 框架，以 `CydiaSubstrate.framework` 形式内置，导出 `MSHookMessageEx`、`MSHookFunction`、`MSFindSymbol`、`MSGetImageByName`、`LHHookFunctions`、`LBHookMessage` 和 `substitute_*`。
 - **离线安装。** 通过 `localhost` 上的小型 HTTPS 服务器和 `itms-services` 安装应用。信任来自设备上生成的证书颁发机构，私钥永不离开手机：没有泄露的密钥，也没有第三方服务器。
@@ -33,13 +33,13 @@
 
 ## 🍎 2026 年的 Apple ID 与 Anisette
 
-自 2026 年 10 月中旬起，Apple 拒绝基于 **Android** 库的 Anisette 数据（出现 `-80045`、HTTP `503`、`401`）。SayoSign 1.1 支持 **Anisette v3** 协议，每个请求都使用服务器自己的 client info，默认使用基于 Mac 的服务器，并可在 **设置 → Anisette 服务器 → 检查服务器** 查看状态。桌面版 **[SayoSign Desktop](https://github.com/murk-sus/SayoSign-Desktop)** 可在电脑上运行 Anisette 服务器，iPhone 扫码即可使用。
+自 2026 年 10 月中旬起，Apple 拒绝基于 **Android** 库的 Anisette 数据（出现 `-80045`、HTTP `503`、`401`）。AshteMobile 1.1 支持 **Anisette v3** 协议，每个请求都使用服务器自己的 client info，默认使用基于 Mac 的服务器，并可在 **设置 → Anisette 服务器 → 检查服务器** 查看状态。桌面版 **[AshteMobile Desktop](https://github.com/murk-sus/SayoSign-Desktop)** 可在电脑上运行 Anisette 服务器，iPhone 扫码即可使用。
 
 ## 📲 安装
 
-1. 从 [Releases](https://github.com/murk-sus/SayoSign/releases) 下载 `SayoSign.ipa`（或从 [Actions](https://github.com/murk-sus/SayoSign/actions) 获取最新构建）。
-2. 用任意方式签名一次：其他签名工具、Sideloadly、AltStore，或本仓库的 `sayosign` 命令行工具。
-3. 打开 SayoSign → **设置 → 本地安装器设置**，按三个步骤操作。只需设置一次。
+1. 从 [Releases](https://github.com/murk-sus/SayoSign/releases) 下载 `AshteMobile.ipa`（或从 [Actions](https://github.com/murk-sus/SayoSign/actions) 获取最新构建）。
+2. 用任意方式签名一次：其他签名工具、Sideloadly、AltStore，或本仓库的 `ashtemobile` 命令行工具。
+3. 打开 AshteMobile → **设置 → 本地安装器设置**，按三个步骤操作。只需设置一次。
 
 ## 🛠 命令行签名
 
@@ -47,14 +47,14 @@
 
 ```sh
 make
-./build/sayosign sign -k cert.p12 -p 1234 -m profile.mobileprovision -i app.ipa -o signed.ipa \
+./build/ashtemobile sign -k cert.p12 -p 1234 -m profile.mobileprovision -i app.ipa -o signed.ipa \
     -n "My App" -l tweak.deb -H build/CydiaSubstrate.framework
-./build/sayosign ocsp -k cert.p12 -p 1234
+./build/ashtemobile ocsp -k cert.p12 -p 1234
 ```
 
 ## 🧾 AltStore 软件源
 
-将 `https://murk-sus.github.io/SayoSign/source.json` 添加到 AltStore、SideStore、Feather 或 SayoSign 本身。
+将 `https://murk-sus.github.io/SayoSign/source.json` 添加到 AltStore、SideStore、Feather 或 AshteMobile 本身。
 
 ## 🔍 另见
 
@@ -62,7 +62,7 @@ make
 
 ## 💖 支持作者
 
-SayoSign 免费且开源。如果它对你有帮助，欢迎打赏：
+AshteMobile 免费且开源。如果它对你有帮助，欢迎打赏：
 
 | 网络 | 地址 |
 |---|---|
@@ -76,7 +76,7 @@ SayoSign 免费且开源。如果它对你有帮助，欢迎打赏：
 
 ## ⚖️ 法律声明
 
-SayoSign 使用**你自己的**证书为**你自己的**设备签名应用。请勿用于分发盗版软件。与 Apple 无关。
+AshteMobile 使用**你自己的**证书为**你自己的**设备签名应用。请勿用于分发盗版软件。与 Apple 无关。
 
 名称致敬 Sayori，未使用 *Doki Doki Literature Club* 的任何美术素材。图标使用 [Twemoji](https://github.com/jdecked/twemoji) 🎀 ✒️（CC-BY 4.0）。
 

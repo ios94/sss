@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// MARK: - SayoSign design tokens
+// MARK: - AshteMobile design tokens
 //
 // "Ink & Ribbon": warm porcelain surfaces in light mode, deep plum ink in dark mode,
 // a coral-to-rose ribbon accent and restrained gold/lilac highlights. Everything here is
@@ -20,7 +20,7 @@ enum Theme {
         UIColor(red: r / 255, green: g / 255, blue: b / 255, alpha: 1)
     }
 
-    /// The signature SayoSign magenta.
+    /// The signature AshteMobile magenta.
     static let coral = adaptive(light: rgb(211, 45, 123), dark: rgb(255, 103, 170))
     /// A deeper burgundy-rose for contrast and gradients.
     static let rose = adaptive(light: rgb(150, 25, 82), dark: rgb(255, 70, 142))

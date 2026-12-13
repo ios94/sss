@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/icon.png" width="128" alt="Иконка SayoSign">
+  <img src="docs/assets/icon.png" width="128" alt="Иконка AshteMobile">
 </p>
 
-<h1 align="center">SayoSign</h1>
+<h1 align="center">AshteMobile</h1>
 
 <p align="center">
   <b>Милый и очень мощный подписыватель IPA прямо на iPhone.</b><br>
@@ -28,7 +28,7 @@
   - вложенные фреймворки и расширения, `_CodeSignature/CodeResources`;
   - упаковку IPA в ZIP64.
 - **Сертификаты.** Импорт `.p12` вместе с `.mobileprovision`. Видны команда, срок действия, устройства и entitlements, а **отзыв проверяется в реальном времени через OCSP** Apple.
-- **Вход через Apple ID.** Работает с бесплатным или платным аккаунтом разработчика. SayoSign сам проходит GrandSlam: SRP-6a и 2FA через доверенное устройство или SMS. Затем через Apple Developer Services регистрирует устройство, создаёт сертификат и для каждого приложения на лету получает профиль.
+- **Вход через Apple ID.** Работает с бесплатным или платным аккаунтом разработчика. AshteMobile сам проходит GrandSlam: SRP-6a и 2FA через доверенное устройство или SMS. Затем через Apple Developer Services регистрирует устройство, создаёт сертификат и для каждого приложения на лету получает профиль.
 - **Инжект твиков.** Поддерживаются `.dylib`, `.deb` (gzip, xz, lzma, zstd; для zstd свой декодер) и `.framework`. Зависимости Substrate, ElleKit, libhooker и substitute переподключаются автоматически.
 - **SayoHook.** Свой фреймворк хуков, который ставится как `CydiaSubstrate.framework`. Экспортирует `MSHookMessageEx`, `MSHookFunction`, `MSFindSymbol`, `MSGetImageByName`, `LHHookFunctions`, `LBHookMessage` и `substitute_*`.
   - Хуки Objective-C работают везде.
@@ -40,17 +40,17 @@
 
 ## 🍎 Apple ID и anisette в 2026
 
-С середины октября 2026 Apple отклоняет anisette с **Android**-библиотек (`ani.sidestore.io`, `ani.sidestore.zip`, свой `anisette-v3-server`): ошибки `-80045`, HTTP `503`, `401`. В SayoSign 1.1 — протокол **anisette v3**, client info сервера во всех запросах к Apple, Mac-серверы по умолчанию с автопереездом с отклонённых, проверка сервера в **Настройки → Anisette-сервер → Проверить сервер** и понятные коды ошибок. Есть ПК? **[SayoSign Desktop](https://github.com/murk-sus/SayoSign-Desktop)** поднимет anisette-сервер на компьютере — отсканируй его QR камерой айфона.
+С середины октября 2026 Apple отклоняет anisette с **Android**-библиотек (`ani.sidestore.io`, `ani.sidestore.zip`, свой `anisette-v3-server`): ошибки `-80045`, HTTP `503`, `401`. В AshteMobile 1.1 — протокол **anisette v3**, client info сервера во всех запросах к Apple, Mac-серверы по умолчанию с автопереездом с отклонённых, проверка сервера в **Настройки → Anisette-сервер → Проверить сервер** и понятные коды ошибок. Есть ПК? **[AshteMobile Desktop](https://github.com/murk-sus/SayoSign-Desktop)** поднимет anisette-сервер на компьютере — отсканируй его QR камерой айфона.
 
 ## 🖥 Десктоп
 
-Подпись с Linux, Windows и macOS переехала в отдельный репозиторий: **[SayoSign Desktop](https://github.com/murk-sus/SayoSign-Desktop)**.
+Подпись с Linux, Windows и macOS переехала в отдельный репозиторий: **[AshteMobile Desktop](https://github.com/murk-sus/SayoSign-Desktop)**.
 
 ## 📲 Установка
 
-1. Скачай `SayoSign.ipa` из [Releases](https://github.com/murk-sus/SayoSign/releases) или последнюю сборку из [Actions](https://github.com/murk-sus/SayoSign/actions).
-2. Один раз подпиши его чем угодно: другим подписывателем, Sideloadly, AltStore или CLI `sayosign` из этого репозитория.
-3. Открой SayoSign → **Настройки → Настройка установщика** и пройди три шага. Это делается один раз.
+1. Скачай `AshteMobile.ipa` из [Releases](https://github.com/murk-sus/SayoSign/releases) или последнюю сборку из [Actions](https://github.com/murk-sus/SayoSign/actions).
+2. Один раз подпиши его чем угодно: другим подписывателем, Sideloadly, AltStore или CLI `ashtemobile` из этого репозитория.
+3. Открой AshteMobile → **Настройки → Настройка установщика** и пройди три шага. Это делается один раз.
 
 ## 🛠 Подпись с компьютера
 
@@ -58,9 +58,9 @@
 
 ```sh
 make
-./build/sayosign sign -k cert.p12 -p 1234 -m profile.mobileprovision -i app.ipa -o signed.ipa \
+./build/ashtemobile sign -k cert.p12 -p 1234 -m profile.mobileprovision -i app.ipa -o signed.ipa \
     -n "Моё приложение" -l tweak.deb -H build/CydiaSubstrate.framework
-./build/sayosign ocsp -k cert.p12 -p 1234
+./build/ashtemobile ocsp -k cert.p12 -p 1234
 ```
 
 ## 🧱 Сборка
@@ -72,7 +72,7 @@ make
 
 ## 🧾 Источник для AltStore
 
-Добавь `https://murk-sus.github.io/SayoSign/source.json` в AltStore, SideStore, Feather или в сам SayoSign.
+Добавь `https://murk-sus.github.io/SayoSign/source.json` в AltStore, SideStore, Feather или в сам AshteMobile.
 
 ## 🔍 Ещё
 
@@ -80,7 +80,7 @@ make
 
 ## 💖 Поддержать
 
-SayoSign бесплатный и открытый. Если он тебе помог, можно закинуть на чай:
+AshteMobile бесплатный и открытый. Если он тебе помог, можно закинуть на чай:
 
 | Сеть | Адрес |
 |---|---|
@@ -94,7 +94,7 @@ SayoSign бесплатный и открытый. Если он тебе пом
 
 ## ⚖️ Правовое
 
-SayoSign подписывает приложения **твоими** сертификатами для **твоих** устройств. Не используй его для распространения пиратского софта. Проект не связан с Apple.
+AshteMobile подписывает приложения **твоими** сертификатами для **твоих** устройств. Не используй его для распространения пиратского софта. Проект не связан с Apple.
 
 Название — отсылка к Сайори. Арт из *Doki Doki Literature Club* не используется. Иконка собрана из [Twemoji](https://github.com/jdecked/twemoji) 🎀 ✒️ (CC-BY 4.0).
 

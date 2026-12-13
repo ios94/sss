@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-/// The languages SayoSign ships with. UI-only: technical values such as bundle IDs,
+/// The languages AshteMobile ships with. UI-only: technical values such as bundle IDs,
 /// file extensions and protocol names are never translated.
 enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
     case english = "en"
@@ -94,7 +94,7 @@ enum AppLanguage: String, CaseIterable, Identifiable, Hashable {
 /// independently from the signing state file, so it survives updates and resets of app data.
 final class LocalizationManager: ObservableObject {
     static let shared = LocalizationManager()
-    static let storageKey = "sayosign.language"
+    static let storageKey = "ashtemobile.language"
 
     @Published private(set) var language: AppLanguage
     @Published private(set) var revision: Int = 0

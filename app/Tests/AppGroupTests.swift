@@ -1,6 +1,6 @@
 import XCTest
 import Security
-@testable import SayoSign
+@testable import AshteMobile
 
 // MARK: - Fixtures
 
@@ -19,7 +19,7 @@ private enum AppGroupFixture {
         }
         let plist: [String: Any] = [
             "Name": name,
-            "TeamName": "SayoSign Test Team",
+            "TeamName": "AshteMobile Test Team",
             "TeamIdentifier": [team],
             "ExpirationDate": Date(timeIntervalSinceNow: 365 * 24 * 3600),
             "CreationDate": Date(),
@@ -45,8 +45,8 @@ private enum AppGroupFixture {
         }
         let pub = try XCTUnwrap(LocalCA.publicDER(key))
         let der = try XCTUnwrap(LocalCA.buildCert(serial: UInt64.random(in: 1...UInt64(UInt32.max)),
-                                                  issuer: "SayoSign Test Team",
-                                                  subject: "SayoSign Test Team",
+                                                  issuer: "AshteMobile Test Team",
+                                                  subject: "AshteMobile Test Team",
                                                   days: 365, pub: pub, issuerPub: pub,
                                                   ca: false, dns: nil, ip: nil, signer: key))
         let details = try XCTUnwrap(SayoCore.certDetails(der))
@@ -65,7 +65,7 @@ private enum AppGroupFixture {
         try fm.copyItem(at: host, to: widget.appendingPathComponent("Widget"))
 
         let mainInfo: [String: Any] = [
-            "CFBundleIdentifier": "com.sayosign.appgroups.fixture",
+            "CFBundleIdentifier": "com.ashtemobile.appgroups.fixture",
             "CFBundleExecutable": "Test",
             "CFBundleName": "App Groups Fixture",
             "CFBundleDisplayName": "App Groups Fixture",
@@ -75,7 +75,7 @@ private enum AppGroupFixture {
             "MinimumOSVersion": "15.0"
         ]
         let widgetInfo: [String: Any] = [
-            "CFBundleIdentifier": "com.sayosign.appgroups.fixture.widget",
+            "CFBundleIdentifier": "com.ashtemobile.appgroups.fixture.widget",
             "CFBundleExecutable": "Widget",
             "CFBundleName": "Widget",
             "CFBundleShortVersionString": "1.0",
@@ -165,7 +165,7 @@ private enum AppGroupFixture {
 final class AppGroupProfileTests: XCTestCase {
     func testProfileExtractionAndCMSWrapper() throws {
         let identity = try AppGroupFixture.makeIdentity()
-        let groups = ["group.com.sayosign.main", "group.com.sayosign.secondary"]
+        let groups = ["group.com.ashtemobile.main", "group.com.ashtemobile.secondary"]
         let profile = AppGroupFixture.profile(appID: "\(AppGroupFixture.team).*", groups: groups,
                                               cert: identity.certificate)
 
@@ -213,33 +213,33 @@ final class AppGroupProfileTests: XCTestCase {
 
 final class AppGroupEditorTests: XCTestCase {
     func testAuthorizedGroupsAreSelectedAndDeduplicated() {
-        var model = AppGroupsModel(authorized: ["group.com.sayosign.a", "group.com.sayosign.a", "group.com.sayosign.b"])
+        var model = AppGroupsModel(authorized: ["group.com.ashtemobile.a", "group.com.ashtemobile.a", "group.com.ashtemobile.b"])
         XCTAssertEqual(model.entries.count, 2)
-        XCTAssertEqual(model.requested, ["group.com.sayosign.a", "group.com.sayosign.b"])
+        XCTAssertEqual(model.requested, ["group.com.ashtemobile.a", "group.com.ashtemobile.b"])
         XCTAssertEqual(model.authorizedCount, 2)
 
-        model.toggle("group.com.sayosign.a")
-        XCTAssertEqual(model.requested, ["group.com.sayosign.b"])
+        model.toggle("group.com.ashtemobile.a")
+        XCTAssertEqual(model.requested, ["group.com.ashtemobile.b"])
     }
 
     func testAddingAuthorizedGroupAndRejectingDuplicates() {
-        var model = AppGroupsModel(authorized: ["group.com.sayosign.authorized"])
-        model.remove("group.com.sayosign.authorized")
-        XCTAssertNil(model.add("group.com.sayosign.authorized"), "A removed authorized group can be added back")
+        var model = AppGroupsModel(authorized: ["group.com.ashtemobile.authorized"])
+        model.remove("group.com.ashtemobile.authorized")
+        XCTAssertNil(model.add("group.com.ashtemobile.authorized"), "A removed authorized group can be added back")
         XCTAssertEqual(model.entries.count, 1)
-        XCTAssertEqual(model.add("group.com.sayosign.authorized"), .duplicate)
+        XCTAssertEqual(model.add("group.com.ashtemobile.authorized"), .duplicate)
 
-        XCTAssertEqual(model.add("group.com.sayosign.manual"), .unauthorized)
-        XCTAssertEqual(model.entries.first(where: { $0.identifier == "group.com.sayosign.manual" })?.authorized, false)
-        XCTAssertEqual(model.add("group.com.sayosign.manual"), .duplicate)
+        XCTAssertEqual(model.add("group.com.ashtemobile.manual"), .unauthorized)
+        XCTAssertEqual(model.entries.first(where: { $0.identifier == "group.com.ashtemobile.manual" })?.authorized, false)
+        XCTAssertEqual(model.add("group.com.ashtemobile.manual"), .duplicate)
         XCTAssertEqual(model.add("not-a-group"), .invalidFormat)
     }
 
     func testUnauthorizedAndInvalidGroupsAreNotRequested() {
-        var model = AppGroupsModel(authorized: ["group.com.sayosign.authorized"])
-        XCTAssertEqual(model.add("group.com.sayosign.unauthorized"), .unauthorized)
+        var model = AppGroupsModel(authorized: ["group.com.ashtemobile.authorized"])
+        XCTAssertEqual(model.add("group.com.ashtemobile.unauthorized"), .unauthorized)
         XCTAssertTrue(model.hasUnauthorized)
-        XCTAssertEqual(model.requested, ["group.com.sayosign.authorized"])
+        XCTAssertEqual(model.requested, ["group.com.ashtemobile.authorized"])
 
         let before = model.entries.count
         XCTAssertEqual(model.add("not-a-group"), .invalidFormat)
@@ -250,10 +250,10 @@ final class AppGroupEditorTests: XCTestCase {
     }
 
     func testRemovingGroups() {
-        var model = AppGroupsModel(authorized: ["group.com.sayosign.a", "group.com.sayosign.b"])
-        model.remove("group.com.sayosign.a")
-        XCTAssertEqual(model.requested, ["group.com.sayosign.b"])
-        XCTAssertFalse(model.entries.contains { $0.identifier == "group.com.sayosign.a" })
+        var model = AppGroupsModel(authorized: ["group.com.ashtemobile.a", "group.com.ashtemobile.b"])
+        model.remove("group.com.ashtemobile.a")
+        XCTAssertEqual(model.requested, ["group.com.ashtemobile.b"])
+        XCTAssertFalse(model.entries.contains { $0.identifier == "group.com.ashtemobile.a" })
     }
 }
 
@@ -264,13 +264,13 @@ final class AppGroupSigningTests: XCTestCase {
         let identity = try AppGroupFixture.makeIdentity()
         let mainProfile = AppGroupFixture.profile(
             appID: "\(AppGroupFixture.team).*",
-            groups: ["group.com.sayosign.main", "group.com.sayosign.shared"],
+            groups: ["group.com.ashtemobile.main", "group.com.ashtemobile.shared"],
             cert: identity.certificate,
             name: "Main profile"
         )
         let extensionProfile = AppGroupFixture.profile(
-            appID: "\(AppGroupFixture.team).com.sayosign.appgroups.fixture.widget",
-            groups: ["group.com.sayosign.widget"],
+            appID: "\(AppGroupFixture.team).com.ashtemobile.appgroups.fixture.widget",
+            groups: ["group.com.ashtemobile.widget"],
             cert: identity.certificate,
             name: "Widget profile"
         )
@@ -280,7 +280,7 @@ final class AppGroupSigningTests: XCTestCase {
         var options = SayoCore.SignOptions()
         options.manageAppGroups = true
         // Duplicate deliberately: the engine must keep a single entry.
-        options.appGroups = ["group.com.sayosign.main", "group.com.sayosign.main"]
+        options.appGroups = ["group.com.ashtemobile.main", "group.com.ashtemobile.main"]
         try SayoCore.signApp(app: app, profile: mainProfile, identity: identity, options: options) { _, _ in }
 
         let main = try AppGroupFixture.entitlements(in: app.appendingPathComponent("Test"))
@@ -289,26 +289,26 @@ final class AppGroupSigningTests: XCTestCase {
         )
 
         XCTAssertEqual(main.xml["com.apple.security.application-groups"] as? [String],
-                       ["group.com.sayosign.main"])
+                       ["group.com.ashtemobile.main"])
         XCTAssertEqual(main.xml["application-identifier"] as? String,
-                       "TESTTEAM01.com.sayosign.appgroups.fixture")
+                       "TESTTEAM01.com.ashtemobile.appgroups.fixture")
         XCTAssertEqual(main.xml["com.apple.developer.team-identifier"] as? String, "TESTTEAM01")
         XCTAssertEqual(main.xml["keychain-access-groups"] as? [String],
-                       ["TESTTEAM01.com.sayosign.appgroups.fixture"])
+                       ["TESTTEAM01.com.ashtemobile.appgroups.fixture"])
         XCTAssertEqual(main.xml["get-task-allow"] as? Bool, false)
 
         XCTAssertEqual(widget.xml["com.apple.security.application-groups"] as? [String],
-                       ["group.com.sayosign.widget"])
+                       ["group.com.ashtemobile.widget"])
         XCTAssertEqual(widget.xml["application-identifier"] as? String,
-                       "TESTTEAM01.com.sayosign.appgroups.fixture.widget")
+                       "TESTTEAM01.com.ashtemobile.appgroups.fixture.widget")
         XCTAssertFalse((widget.xml["com.apple.security.application-groups"] as? [String] ?? [])
-            .contains("group.com.sayosign.main"),
+            .contains("group.com.ashtemobile.main"),
                        "The main App Groups must not be copied into an extension")
 
-        XCTAssertNotNil(main.der?.range(of: Data("group.com.sayosign.main".utf8)))
+        XCTAssertNotNil(main.der?.range(of: Data("group.com.ashtemobile.main".utf8)))
         XCTAssertNotNil(main.der?.range(of: Data("keychain-access-groups".utf8)))
-        XCTAssertNotNil(widget.der?.range(of: Data("group.com.sayosign.widget".utf8)))
-        XCTAssertNil(widget.der?.range(of: Data("group.com.sayosign.main".utf8)))
+        XCTAssertNotNil(widget.der?.range(of: Data("group.com.ashtemobile.widget".utf8)))
+        XCTAssertNil(widget.der?.range(of: Data("group.com.ashtemobile.main".utf8)))
 
         let preservedWidget = try Data(contentsOf: app.appendingPathComponent("PlugIns/Widget.appex/embedded.mobileprovision"))
         XCTAssertEqual(preservedWidget, extensionProfile, "The extension's own profile must be preserved")
@@ -320,12 +320,12 @@ final class AppGroupSigningTests: XCTestCase {
         let identity = try AppGroupFixture.makeIdentity()
         let mainProfile = AppGroupFixture.profile(
             appID: "\(AppGroupFixture.team).*",
-            groups: ["group.com.sayosign.main"],
+            groups: ["group.com.ashtemobile.main"],
             cert: identity.certificate
         )
         let extensionProfile = AppGroupFixture.profile(
-            appID: "\(AppGroupFixture.team).com.sayosign.appgroups.fixture.widget",
-            groups: ["group.com.sayosign.widget"],
+            appID: "\(AppGroupFixture.team).com.ashtemobile.appgroups.fixture.widget",
+            groups: ["group.com.ashtemobile.widget"],
             cert: identity.certificate
         )
         let app = try AppGroupFixture.makeApp(mainProfile: mainProfile, extensionProfile: extensionProfile)
@@ -333,7 +333,7 @@ final class AppGroupSigningTests: XCTestCase {
 
         var options = SayoCore.SignOptions()
         options.manageAppGroups = true
-        options.appGroups = ["group.com.sayosign.unauthorized"]
+        options.appGroups = ["group.com.ashtemobile.unauthorized"]
 
         XCTAssertThrowsError(try SayoCore.signApp(app: app, profile: mainProfile, identity: identity, options: options) { _, _ in }) { error in
             XCTAssertTrue(error.localizedDescription.lowercased().contains("not authorized"),
@@ -349,8 +349,8 @@ final class AppGroupSigningTests: XCTestCase {
             cert: identity.certificate
         )
         let extensionProfile = AppGroupFixture.profile(
-            appID: "\(AppGroupFixture.team).com.sayosign.appgroups.fixture.widget",
-            groups: ["group.com.sayosign.widget"],
+            appID: "\(AppGroupFixture.team).com.ashtemobile.appgroups.fixture.widget",
+            groups: ["group.com.ashtemobile.widget"],
             cert: identity.certificate
         )
         let app = try AppGroupFixture.makeApp(mainProfile: mainProfile, extensionProfile: extensionProfile)
@@ -362,19 +362,19 @@ final class AppGroupSigningTests: XCTestCase {
         XCTAssertNil(main.xml["com.apple.security.application-groups"])
         let widget = try AppGroupFixture.entitlements(in: app.appendingPathComponent("PlugIns/Widget.appex/Widget"))
         XCTAssertEqual(widget.xml["com.apple.security.application-groups"] as? [String],
-                       ["group.com.sayosign.widget"])
+                       ["group.com.ashtemobile.widget"])
     }
 
     func testExistingSigningPreservesProfileAppGroupsWhenNotManaged() throws {
         let identity = try AppGroupFixture.makeIdentity()
         let mainProfile = AppGroupFixture.profile(
             appID: "\(AppGroupFixture.team).*",
-            groups: ["group.com.sayosign.main", "group.com.sayosign.shared"],
+            groups: ["group.com.ashtemobile.main", "group.com.ashtemobile.shared"],
             cert: identity.certificate
         )
         let extensionProfile = AppGroupFixture.profile(
-            appID: "\(AppGroupFixture.team).com.sayosign.appgroups.fixture.widget",
-            groups: ["group.com.sayosign.widget"],
+            appID: "\(AppGroupFixture.team).com.ashtemobile.appgroups.fixture.widget",
+            groups: ["group.com.ashtemobile.widget"],
             cert: identity.certificate
         )
         let app = try AppGroupFixture.makeApp(mainProfile: mainProfile, extensionProfile: extensionProfile)
@@ -384,7 +384,7 @@ final class AppGroupSigningTests: XCTestCase {
 
         let main = try AppGroupFixture.entitlements(in: app.appendingPathComponent("Test"))
         XCTAssertEqual(main.xml["com.apple.security.application-groups"] as? [String],
-                       ["group.com.sayosign.main", "group.com.sayosign.shared"],
+                       ["group.com.ashtemobile.main", "group.com.ashtemobile.shared"],
                        "Without explicit management the profile's existing App Groups must be preserved")
     }
 }

@@ -1,4 +1,4 @@
-/* Prepares an app's main executable to be loaded inside SayoSign (LiveContainer-style):
+/* Prepares an app's main executable to be loaded inside AshteMobile (LiveContainer-style):
  * MH_EXECUTE becomes MH_DYLIB so dlopen accepts it, __PAGEZERO shrinks to one page at
  * 0xFFFFC000 so it does not collide with the host's own zero page, and @executable_path
  * in load commands / rpaths is rewritten to @loader_path so bundled frameworks resolve

@@ -65,7 +65,7 @@ final class UpdateStore: ObservableObject {
     @Published private(set) var usingCache = false
     @Published var errorMessage: String?
 
-    private let cacheKey = "sayosign.updates.cache.v2"
+    private let cacheKey = "ashtemobile.updates.cache.v2"
     private let cacheLifetime: TimeInterval = 6 * 60 * 60
     private let endpoint = "https://api.github.com/repos/murk-sus/SayoSign/releases?per_page=30"
     private var requestInFlight = false
@@ -124,7 +124,7 @@ final class UpdateStore: ObservableObject {
         var request = URLRequest(url: URL(string: endpoint)!)
         request.timeoutInterval = 20
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("SayoSign/\(currentVersion) (iOS)", forHTTPHeaderField: "User-Agent")
+        request.setValue("AshteMobile/\(currentVersion) (iOS)", forHTTPHeaderField: "User-Agent")
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)

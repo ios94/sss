@@ -1,12 +1,12 @@
 import XCTest
 
-final class SayoSignUITests: XCTestCase {
+final class AshteMobileUITests: XCTestCase {
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-sayosign.language", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["-ashtemobile.language", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         sleep(3)
     }
@@ -38,7 +38,7 @@ final class SayoSignUITests: XCTestCase {
         shot("01-library-light-en")
 
         // Imported test fixture (Demo App) opens the signing sheet.
-        let demo = app.buttons["library.row.com.sayosign.demo"]
+        let demo = app.buttons["library.row.com.ashtemobile.demo"]
         if demo.exists { shot("01b-library-with-demo-en") }
         if demo.waitForExistence(timeout: 4) {
             demo.tap()
@@ -207,13 +207,13 @@ extension XCUIElement {
     }
 }
 
-final class SayoSignFeatureUITests: XCTestCase {
+final class AshteMobileFeatureUITests: XCTestCase {
     var app: XCUIApplication!
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-sayosign.language", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments += ["-ashtemobile.language", "en", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         sleep(3)
     }
@@ -259,7 +259,7 @@ final class SayoSignFeatureUITests: XCTestCase {
 
     func testAppGroupsEditorShowsAuthorizedGroups() throws {
         tapTab(0, "appgroups-library")
-        let row = app.buttons["library.row.com.sayosign.appgroupsfixture"]
+        let row = app.buttons["library.row.com.ashtemobile.appgroupsfixture"]
         guard row.waitForExistence(timeout: 4) else {
             throw XCTSkip("Seed the App Groups fixture library entry and certificate to run this visual check")
         }
@@ -270,13 +270,13 @@ final class SayoSignFeatureUITests: XCTestCase {
         let section = app.staticTexts["App Groups"]
         XCTAssertTrue(scrollTo(section, maxSwipes: 6), "The App Groups section should be reachable in the signing screen")
         shot("appgroups-authorized")
-        XCTAssertTrue(app.buttons["sign.appgroups.row.group.com.sayosign.main"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.buttons["sign.appgroups.row.group.com.sayosign.shared"].exists)
+        XCTAssertTrue(app.buttons["sign.appgroups.row.group.com.ashtemobile.main"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["sign.appgroups.row.group.com.ashtemobile.shared"].exists)
 
         let field = app.textFields["sign.appgroups.field"]
         if field.waitForExistence(timeout: 3) {
             field.tap()
-            field.typeText("group.com.sayosign.unauthorized")
+            field.typeText("group.com.ashtemobile.unauthorized")
             app.buttons["sign.appgroups.add"].tap()
             sleep(1)
             XCTAssertTrue(app.staticTexts["This App Group is not authorized by the selected provisioning profile."]
@@ -300,7 +300,7 @@ final class SayoSignFeatureUITests: XCTestCase {
 
     func testImportedAppOpensSigningScreenAndShowsMissingCertificate() throws {
         tapTab(0, "fixture-library")
-        let row = app.buttons["library.row.com.sayosign.importfixture"]
+        let row = app.buttons["library.row.com.ashtemobile.importfixture"]
         guard row.waitForExistence(timeout: 4) else {
             throw XCTSkip("Seed ImportFixture.ipa in the app library to run the end-to-end signing-screen check")
         }
@@ -415,7 +415,7 @@ final class SayoSignFeatureUITests: XCTestCase {
         let url = URL(string: "https://api.github.com/repos/murk-sus/SayoSign/releases?per_page=30")!
         var request = URLRequest(url: url)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("SayoSignUITests/1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("AshteMobileUITests/1.0", forHTTPHeaderField: "User-Agent")
         let semaphore = DispatchSemaphore(value: 0)
         var payload: Data?
         URLSession.shared.dataTask(with: request) { data, _, _ in

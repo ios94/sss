@@ -630,9 +630,9 @@ final class DeveloperAPI {
         case limitReached([[String: Any]])
     }
 
-    static let machineName = "SayoSign"
+    static let machineName = "AshteMobile"
 
-    /// iLoader's approach: one key per Apple ID, reused. If the account still has a SayoSign
+    /// iLoader's approach: one key per Apple ID, reused. If the account still has a AshteMobile
     /// certificate for that key, use it as is; otherwise request a new one. Nothing is revoked
     /// here: when Apple says the limit is reached, the caller asks the user what to revoke.
     func obtainCertificate(team: String, key: SecKey) async throws -> CertificateOutcome {
@@ -642,7 +642,7 @@ final class DeveloperAPI {
             if let content = c["certContent"] as? Data, DeveloperAPI.publicKey(ofCertificate: content) == pub { return .ready(content) }
         }
         var tbs = sayo_buf()
-        let rc = pub.withUnsafeBytes { sayo_csr_info($0.bindMemory(to: UInt8.self).baseAddress, pub.count, "SayoSign", &tbs) }
+        let rc = pub.withUnsafeBytes { sayo_csr_info($0.bindMemory(to: UInt8.self).baseAddress, pub.count, "AshteMobile", &tbs) }
         guard rc == 0, let tp = tbs.data else { sayo_buf_free(&tbs); throw SayoError(L("Cannot create CSR")) }
         let tbsData = Data(bytes: tp, count: tbs.len)
         sayo_buf_free(&tbs)
@@ -695,7 +695,7 @@ final class DeveloperAPI {
         if appIdId == nil {
             let clean = name.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == " " }
             let display = String(String.UnicodeScalarView(clean)).trimmingCharacters(in: .whitespaces)
-            let resp = try await call("addAppId", ["teamId": team, "identifier": bundleID, "name": display.isEmpty ? "SayoSign App" : display])
+            let resp = try await call("addAppId", ["teamId": team, "identifier": bundleID, "name": display.isEmpty ? "AshteMobile App" : display])
             appIdId = (resp["appId"] as? [String: Any])?["appIdId"] as? String
         }
         guard let aid = appIdId else { throw SayoError(L("Cannot register the App ID")) }
@@ -718,13 +718,13 @@ enum AppleAccount {
     static func keyTag(_ id: UUID) -> Data {
         // Certificates made since the iLoader-style sign-in share their Apple ID's key.
         if let shared = Keychain.get("appleid.keytag." + id.uuidString) { return Data(shared.utf8) }
-        return Data("dev.murk.sayosign.appleid.\(id.uuidString)".utf8)
+        return Data("dev.murk.ashtemobile.appleid.\(id.uuidString)".utf8)
     }
 
     /// One signing key per Apple ID, reused across sign-ins (like iLoader).
     static func accountKeyTag(_ email: String) -> String {
         let h = Crypto.sha256(Data(email.lowercased().utf8)).map { String(format: "%02x", $0) }.joined()
-        return "dev.murk.sayosign.appleid.key." + h
+        return "dev.murk.ashtemobile.appleid.key." + h
     }
 
     static func saveSession(_ s: AppleSession, for id: UUID) {
@@ -757,7 +757,7 @@ enum AppleAccount {
 }
 
 extension Notification.Name {
-    static let sayoUDID = Notification.Name("dev.murk.sayosign.udid")
+    static let sayoUDID = Notification.Name("dev.murk.ashtemobile.udid")
 }
 
 /// An error from Apple's developer services, with its result code (7460: certificate limit).

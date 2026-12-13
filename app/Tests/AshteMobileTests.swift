@@ -1,5 +1,5 @@
 import XCTest
-@testable import SayoSign
+@testable import AshteMobile
 
 @MainActor
 final class UpdateVersionTests: XCTestCase {
@@ -82,7 +82,7 @@ final class IPAImportTests: XCTestCase {
 
     func testValidIPABecomesAvailableInLibrary() async throws {
         let state = AppState()
-        let bundleID = "com.sayosign.importfixture.\(UUID().uuidString.lowercased())"
+        let bundleID = "com.ashtemobile.importfixture.\(UUID().uuidString.lowercased())"
         let ipa = try makeIPA(displayName: "Import Fixture", bundleID: bundleID)
         let before = state.library.count
 
@@ -116,7 +116,7 @@ final class IPAImportTests: XCTestCase {
 
     func testReimportingSameBundleReplacesTheExistingCopy() async throws {
         let state = AppState()
-        let bundleID = "com.sayosign.duplicate.\(UUID().uuidString.lowercased())"
+        let bundleID = "com.ashtemobile.duplicate.\(UUID().uuidString.lowercased())"
         let first = try makeIPA(displayName: "Fixture One", bundleID: bundleID)
         let second = try makeIPA(displayName: "Fixture Two", bundleID: bundleID)
         let before = state.library.count

@@ -1,6 +1,6 @@
-# SayoSign — “Ink & Ribbon” redesign
+# AshteMobile — “Ink & Ribbon” redesign
 
-A presentation-only redesign of the SayoSign iOS app. The signing engine, Apple ID
+A presentation-only redesign of the AshteMobile iOS app. The signing engine, Apple ID
 authentication, hooking engine, Rust idevice bridge, installer and all business logic
 are untouched.
 
@@ -37,7 +37,7 @@ selector, About/Credits, empty states, loading banners, error cards and toasts.
 
 Designed with love by [@abdulmajeedG](https://t.me/abdulmajeedG) on Telegram.
 
-SayoSign remains the original project by murk, licensed under GPL-3.0.
+AshteMobile remains the original project by murk, licensed under GPL-3.0.
 
 ## Screenshots (iPhone 17, iOS 27.2)
 

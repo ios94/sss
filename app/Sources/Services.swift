@@ -3,7 +3,7 @@ import Security
 import UIKit
 
 enum Keychain {
-    static let service = "dev.murk.sayosign"
+    static let service = "dev.murk.ashtemobile"
 
     static func set(_ value: String, for key: String) {
         let data = Data(value.utf8)
@@ -90,7 +90,7 @@ final class Downloader: NSObject, URLSessionDownloadDelegate {
         return try await withCheckedThrowingContinuation { c in
             d.continuation = c
             var req = URLRequest(url: url)
-            req.setValue("SayoSign/1.0", forHTTPHeaderField: "User-Agent")
+            req.setValue("AshteMobile/1.0", forHTTPHeaderField: "User-Agent")
             d.session.downloadTask(with: req).resume()
         }
     }
@@ -128,7 +128,7 @@ enum RepoParser {
     static func fetch(_ url: URL, id: UUID) async throws -> RepoSource {
         var req = URLRequest(url: url)
         req.timeoutInterval = 30
-        req.setValue("SayoSign/1.0", forHTTPHeaderField: "User-Agent")
+        req.setValue("AshteMobile/1.0", forHTTPHeaderField: "User-Agent")
         let (data, resp) = try await URLSession.shared.data(for: req)
         if let h = resp as? HTTPURLResponse, !(200..<300).contains(h.statusCode) { throw SayoError("HTTP \(h.statusCode)") }
         guard let json = try? JSONSerialization.jsonObject(with: data) else { throw SayoError(L("This source is not valid JSON")) }
