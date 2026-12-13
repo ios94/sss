@@ -23,8 +23,8 @@ jobs:
         run: ./tests/run.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: sayosign-cli-linux
-          path: build/sayosign
+          name: ashtemobile-cli-linux
+          path: build/ashtemobile
 
   ios:
     runs-on: macos-latest
@@ -49,33 +49,33 @@ jobs:
       - name: Build
         run: |
           set -o pipefail
-          xcodebuild -project SayoSign.xcodeproj -scheme SayoSign -configuration Release \
+          xcodebuild -project AshteMobile.xcodeproj -scheme AshteMobile -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tee xcodebuild.log | grep -E "error:|warning: unre|BUILD" || true
           # xcodebuild's status is swallowed above (to keep the log short); a failed build
           # still leaves a partial .app behind, so require the finished bundle.
           grep -q "BUILD SUCCEEDED" xcodebuild.log
-          test -f DerivedData/Build/Products/Release-iphoneos/SayoSign.app/Info.plist
+          test -f DerivedData/Build/Products/Release-iphoneos/AshteMobile.app/Info.plist
       - name: Show errors
         if: failure()
         run: grep -E "error" -A3 xcodebuild.log | head -200
       - name: Package IPA
         run: |
           mkdir -p Payload
-          cp -R DerivedData/Build/Products/Release-iphoneos/SayoSign.app Payload/
-          ls Payload/SayoSign.app/Frameworks || true
-          zip -qry SayoSign.ipa Payload
-          ls -la SayoSign.ipa
+          cp -R DerivedData/Build/Products/Release-iphoneos/AshteMobile.app Payload/
+          ls Payload/AshteMobile.app/Frameworks || true
+          zip -qry AshteMobile.ipa Payload
+          ls -la AshteMobile.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: SayoSign-unsigned
-          path: SayoSign.ipa
+          name: AshteMobile-unsigned
+          path: AshteMobile.ipa
       - name: Publish IPA to Releases
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'SayoSign (latest build)' }}
-          files: SayoSign.ipa
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'AshteMobile (latest build)' }}
+          files: AshteMobile.ipa
           overwrite_files: true
           make_latest: true
