@@ -1,4 +1,4 @@
-name: Extract uploaded zip
+name: Replace repo with uploaded zip
 
 on:
   workflow_dispatch:
@@ -87,7 +87,11 @@ jobs:
           echo "=== Files inside the zip ==="
           (cd "$SRC" && find . -type f | sort)
 
-          # 4. Copy into the repo (.github is skipped: the token cannot change workflows)
+          # 4a. Remove the old project files first (keeps .git and .github), so renamed
+          #     files do not stay behind next to their new names.
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+
+          # 4b. Copy into the repo (.github is skipped: the token cannot change workflows)
           rsync -rlt --exclude='.git' --exclude='.github' "$SRC"/ ./
 
           # 5. Remove every zip from the repo
